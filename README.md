@@ -76,3 +76,7 @@ npm test
 
 - [PDF.js](https://github.com/mozilla/pdf.js), de Mozilla, con licencia Apache 2.0 (`public/app/lib`).
 - [Inter Tight](https://github.com/rsms/inter), con licencia SIL Open Font 1.1 (`public/fuentes`).
+
+## Publicación
+
+Cloudflare está conectado a este repositorio: cada cambio en `main` se publica solo, y cada propuesta de cambio recibe su propia dirección de prueba.
