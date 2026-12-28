@@ -16,7 +16,8 @@ const falso = createServer(async (q, r) => {
   const p = JSON.parse(b); pedidos.push(p);
   if (modo === 'limite') { r.writeHead(429, { 'content-type': 'application/json' }); return r.end('{"type":"error","error":{"type":"rate_limit_error","message":"x"}}'); }
   const t = p.messages[0].content.at(-1).text;
-  const sal = t.includes('<message>') ? 'MSG: none\nEN: What does success look like in this role?\nTR: ¿Cómo se ve el éxito en este puesto?\nEN: Who would I work with?\nTR: ¿Con quién trabajaría?\nNOTE: none'
+  const sal = t.startsWith('Summarize') ? JSON.stringify({ tema: 'Hablaron de tu trabajo actual.', preguntas: ['Qué haces en tu trabajo'], promesas: ['Enviar el portafolio el viernes'], pasos: [], correo: 'Subject: Thank you\n\nHi [Name],\n\nThank you for your time.', correoes: 'Asunto: Gracias' })
+    : t.includes('<message>') ? 'MSG: none\nEN: What does success look like in this role?\nTR: ¿Cómo se ve el éxito en este puesto?\nEN: Who would I work with?\nTR: ¿Con quién trabajaría?\nNOTE: none'
     : 'ES: ¿Qué haces en tu trabajo actual?\nQ: yes\nKEY: projects · 5 people\nEN: I coordinate projects and lead a small team.\nTR: Coordino proyectos y lidero un equipo pequeño.\nMISS: none';
   r.writeHead(200, { 'content-type': 'text/event-stream' });
   const ev = (type, o) => r.write(`event: ${type}\ndata: ${JSON.stringify({ type, ...o })}\n\n`);
@@ -85,9 +86,15 @@ try {
     await p.waitForFunction(() => document.querySelector('#adj button')?.innerText.startsWith('nota.png'));
     await p.fill('#ask', 'Sugiéreme preguntas'); await p.press('#ask', 'Enter'); await p.waitForTimeout(700);
     assert.match(await p.innerText('#hilo'), /success look like/); assert.equal(pedidos.at(-1).messages[0].content[0].type, 'image');
+    // Resumen al terminar la llamada
+    assert.ok(await p.isHidden('#res')); await p.click('#cx'); await p.click('#mic'); await p.click('#res'); await p.waitForTimeout(700);
+    assert.match(await p.innerText('#rc'), /portafolio el viernes/); assert.match(await p.inputValue('#rc textarea'), /^Subject: Thank you\n/); assert.match(pedidos.at(-1).messages[0].content.at(-1).text, /what do you do in your current job/);
+    assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= ancho); await foto(p, 'resumen-' + ancho);
+    await p.fill('#rc textarea', 'Subject: Hi Ana'); await p.click('#rx'); assert.ok(await p.isHidden('#rs'));
     await p.waitForTimeout(1300); await p.reload(); await p.waitForTimeout(500);
     await p.click('#nav a:nth-child(3)'); await p.waitForTimeout(200); assert.equal(await p.locator('#list details').count(), 1); assert.match(await p.innerText('#where'), /solo en este navegador/);
-    await p.click('#list summary'); await p.click('#list >> text=Borrar'); await p.click('#list >> text=Toca otra vez'); await p.reload(); await p.waitForTimeout(400); assert.match(await p.innerText('#list'), /Todavía no hay/);
+    await p.click('#list summary'); await p.click('#list >> text=Resumen'); assert.equal(await p.inputValue('#rc textarea'), 'Subject: Hi Ana'); await p.click('#rx');
+    if (!await p.isVisible('#list >> text=Borrar')) await p.click('#list summary'); await p.click('#list >> text=Borrar'); await p.click('#list >> text=Toca otra vez'); await p.reload(); await p.waitForTimeout(400); assert.match(await p.innerText('#list'), /Todavía no hay/);
     await p.click('#nav a:nth-child(4)'); await p.waitForTimeout(200); assert.match(await p.innerText('#acct'), /código guardado/);
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= ancho);
     // lector de PDF local
@@ -119,7 +126,8 @@ try {
     assert.ok(await p.evaluate(() => { const f = document.querySelector('.flota').getBoundingClientRect(), g = document.querySelector('.pant').getBoundingClientRect(); return f.bottom <= g.bottom && f.top > g.top + 50; }), 'La ventana no se mueve o se sale');
     await p.click('#con button:nth-child(2)'); await p.waitForTimeout(500); assert.ok(await p.locator('.flota').evaluate(e => +getComputedStyle(e).opacity) < .01); await p.click('#con button:nth-child(1)');
     await p.click('#niv button:nth-child(3)'); assert.match(await p.innerText('#vozt'), /through the cracks/);
-    await p.click('#t-chat'); assert.match(await p.getAttribute('#carro img:not([aria-hidden=true])', 'src'), /chat/); if (FOTOS) { await p.waitForTimeout(900); await p.screenshot({ path: `${FOTOS}/pantallas-${ancho}.png` }); }
+    await p.click('#t-resumen'); assert.match(await p.getAttribute('#carro img:not([aria-hidden=true])', 'src'), /resumen/); if (FOTOS) { await p.waitForTimeout(900); await p.screenshot({ path: `${FOTOS}/pantallas-${ancho}.png` }); }
+    await p.waitForFunction(() => [...document.querySelectorAll('#carro img')].every(i => i.naturalWidth > 0));
     await p.click('.plano >> text=Cloudflare'); assert.match(await p.innerText('.info'), /No guarda/);
     if (ancho === 1440) { await p.click('#viaje'); await p.waitForTimeout(19000); assert.equal(await p.innerText('.info h3'), 'Tu pantalla'); assert.equal(await p.innerText('#viaje'), 'Ver otra vez'); }
     const E = await p.$$eval('a', a => a.map(x => x.getAttribute('href')));
