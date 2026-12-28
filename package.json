@@ -1,0 +1,29 @@
+{
+  "name": "velumo",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "Prototipo de intérprete en vivo del inglés al español con respuestas sugeridas",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "types": "wrangler types",
+    "check": "wrangler types && tsc --noEmit",
+    "test": "node pruebas/extremo.mjs",
+    "renombrar": "node renombrar.mjs"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^1.25.0"
+  },
+  "devDependencies": {
+    "@fontsource-variable/inter-tight": "^6.0.1",
+    "@types/node": "^26.6.12",
+    "playwright-core": "^1.66.1",
+    "typescript": "^7.1.2",
+    "wrangler": "^4.177.0"
+  },
+  "marca": "Velumo",
+  "engines": {
+    "node": ">=22"
+  }
+}

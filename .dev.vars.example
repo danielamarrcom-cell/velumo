@@ -1,0 +1,4 @@
+# Copia este archivo como .dev.vars. No subas .dev.vars al repositorio.
+ANTHROPIC_API_KEY=
+# Mínimo 16 caracteres. Genera uno con: openssl rand -hex 16
+ACCESS_CODE=
