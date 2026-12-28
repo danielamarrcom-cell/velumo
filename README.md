@@ -4,6 +4,8 @@
 
 Intérprete en vivo para videollamadas en inglés. Escucha lo que dice la otra persona, lo traduce al español y sugiere una respuesta corta en inglés a partir de tu perfil.
 
+[**Ver Velumo en vivo**](https://velumo.oncecinco-web.workers.dev) · [Abrir la aplicación](https://velumo.oncecinco-web.workers.dev/app/)
+
 Es un **prototipo** y el nombre es provisional.
 
 ## Qué hace
@@ -11,6 +13,7 @@ Es un **prototipo** y el nombre es provisional.
 - Traduce del inglés al español mientras hablan y detecta las preguntas.
 - Sugiere respuestas en nivel B2, C1 o C2 con lo que escribiste en tu perfil. Si falta un dato, lo dice.
 - Tiene un modo Entrevista y un modo Presentación o Daily, con material cargado (PowerPoint, PDF, Word o texto).
+- Al terminar, resume la llamada: preguntas, promesas, próximos pasos y un borrador de correo para copiar.
 - Tiene un chat para pedir frases o preguntas durante la llamada, con imágenes y archivos.
 - Separa por temas o empresas y arma tarjetas para practicar las palabras y preguntas más frecuentes.
 - Muestra el texto en una ventana flotante o en una vista compacta.

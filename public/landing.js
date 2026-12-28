@@ -141,13 +141,13 @@
   niv.forEach(b => b.onclick = () => pon(b)); pon(niv[0]);
 
   /* pantallas: se eligen con las pestañas, tocando un teléfono o deslizando */
-  const tabs = $$('.tabs button'), carro = $('#carro'), fotos = $$('img', carro); let act = 0, x0 = null;
+  const tabs = $$('.tabs button'), carro = $('#carro'), fotos = $$('img', carro); const nf = fotos.length; let act = 1, x0 = null;
   function abre(n) { act = (n + tabs.length) % tabs.length; marca(tabs, tabs[act], 'aria-selected'); tabs.forEach((t, i) => t.tabIndex = i === act ? 0 : -1); carro.setAttribute('aria-labelledby', tabs[act].id);
-    fotos.forEach((f, i) => { let o = i - act; if (o > 2) o -= 4; if (o < -1) o += 4; f.style.setProperty('--o', o); f.style.setProperty('--a', Math.abs(o)); f.style.zIndex = 9 - Math.abs(o); f.setAttribute('aria-hidden', i !== act); }); }
+    fotos.forEach((f, i) => { let o = i - act; if (o > nf / 2) o -= nf; if (o < -nf / 2) o += nf; f.style.setProperty('--o', o); f.style.setProperty('--a', Math.abs(o)); f.style.zIndex = 9 - Math.abs(o); f.setAttribute('aria-hidden', i !== act); }); }
   tabs.forEach((b, i) => { b.onclick = () => { abre(i); luz.late(); }; b.onkeydown = e => { const d = { ArrowDown: 1, ArrowRight: 1, ArrowUp: -1, ArrowLeft: -1 }[e.key]; if (!d) return; e.preventDefault(); abre(act + d); tabs[act].focus(); }; });
   carro.onpointerdown = e => x0 = e.clientX;
   carro.onpointerup = e => { if (x0 === null) return; const d = e.clientX - x0, n = fotos.indexOf(e.target); x0 = null; if (Math.abs(d) > 40) abre(act + (d < 0 ? 1 : -1)); else if (n >= 0) abre(n); luz.late(); };
-  carro.onpointercancel = () => x0 = null; abre(0);
+  carro.onpointercancel = () => x0 = null; abre(act);
 
   /* mapa: posición ancha, posición en celular */
   const REPO = $('header .b').href + '/blob/main/';
