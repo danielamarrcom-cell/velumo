@@ -106,11 +106,20 @@ try {
   for (const [ancho, alto] of [[390, 844], [820, 1100], [1440, 900]]) {
     p = await abre(ancho, alto, '/');
     assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= ancho, 'La landing se desborda en ' + ancho);
+    await p.click('#mic'); await p.waitForTimeout(6500); assert.match(await p.innerText('.res .s'), /12 to 5/); assert.equal(await p.locator('.res .no').count(), 0);
+    await p.click('#amp'); assert.match(await p.innerText('.res .s'), /every morning/);
+    if (FOTOS) await p.screenshot({ path: `${FOTOS}/hero-${ancho}.png` });
+    await p.click('.nv [data-ir=guardadas]'); assert.match(await p.getAttribute('.capa', 'src'), /guardadas/); await p.click('.nv [data-ir=vivo]'); assert.ok(await p.isHidden('.capa'));
     await p.click('#casos button:nth-child(2)'); await p.waitForTimeout(5200);
     assert.match(await p.innerText('.fr'), /finishing the tests/); assert.equal(await p.locator('.flota .no').count(), 0);
     assert.ok(await p.evaluate(() => { const f = document.querySelector('.flota').getBoundingClientRect(), g = document.querySelector('.gente').getBoundingClientRect(); return f.bottom <= g.top + 1; }), 'La ventana tapa a las personas en ' + ancho);
+    await p.waitForFunction(() => document.querySelector('#otra img').naturalWidth > 0 && /lider/.test(document.querySelector('#otra img').src));
+    if (FOTOS) { await p.locator('#demo').scrollIntoViewIfNeeded(); await p.waitForTimeout(1200); await p.screenshot({ path: `${FOTOS}/llamada-${ancho}.png` }); }
+    await p.locator('.flota').focus(); for (let i = 0; i < 60; i++) await p.keyboard.press('ArrowDown');
+    assert.ok(await p.evaluate(() => { const f = document.querySelector('.flota').getBoundingClientRect(), g = document.querySelector('.pant').getBoundingClientRect(); return f.bottom <= g.bottom && f.top > g.top + 50; }), 'La ventana no se mueve o se sale');
+    await p.click('#con button:nth-child(2)'); await p.waitForTimeout(500); assert.ok(await p.locator('.flota').evaluate(e => +getComputedStyle(e).opacity) < .01); await p.click('#con button:nth-child(1)');
     await p.click('#niv button:nth-child(3)'); assert.match(await p.innerText('#vozt'), /through the cracks/);
-    await p.click('#t-chat'); assert.match(await p.getAttribute('#cap img', 'src'), /chat/);
+    await p.click('#t-chat'); assert.match(await p.getAttribute('#carro img:not([aria-hidden=true])', 'src'), /chat/); if (FOTOS) { await p.waitForTimeout(900); await p.screenshot({ path: `${FOTOS}/pantallas-${ancho}.png` }); }
     await p.click('.plano >> text=Cloudflare'); assert.match(await p.innerText('.info'), /No guarda/);
     if (ancho === 1440) { await p.click('#viaje'); await p.waitForTimeout(19000); assert.equal(await p.innerText('.info h3'), 'Tu pantalla'); assert.equal(await p.innerText('#viaje'), 'Ver otra vez'); }
     const E = await p.$$eval('a', a => a.map(x => x.getAttribute('href')));
